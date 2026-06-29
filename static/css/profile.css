@@ -107,7 +107,28 @@
 .section-header {
     padding: 1.25rem 1.5rem;
     border-bottom: 1px solid var(--border-soft);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
 }
+
+.add-expense-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    background: var(--accent);
+    color: var(--paper-card);
+    font-size: 0.8125rem;
+    font-weight: 600;
+    padding: 0.4rem 0.9rem;
+    border-radius: var(--radius-sm);
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.add-expense-btn:hover { background: var(--ink); }
+
+.add-expense-btn .btn-icon { width: 14px; height: 14px; }
 
 .section-title {
     font-family: var(--font-display);

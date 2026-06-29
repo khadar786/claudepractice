@@ -1,4 +1,5 @@
 import sqlite3
+import math
 from datetime import date, timedelta
 
 from flask import (
@@ -13,7 +14,7 @@ from flask import (
 )
 from werkzeug.security import check_password_hash
 
-from database.db import create_user, get_user_by_email, init_db, seed_db
+from database.db import add_expense as db_add_expense, create_user, get_user_by_email, init_db, seed_db
 from database.queries import (
     get_category_breakdown,
     get_recent_transactions,
@@ -208,9 +209,56 @@ def analytics():
     return render_template("analytics.html")
 
 
-@app.route("/expenses/add")
+EXPENSE_CATEGORIES = ["Food", "Transport", "Bills", "Health", "Entertainment", "Shopping", "Other"]
+
+
+@app.route("/expenses/add", methods=["GET", "POST"])
 def add_expense():
-    return "Add expense — coming in Step 7"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    if request.method == "GET":
+        return render_template(
+            "expenses/add.html",
+            categories=EXPENSE_CATEGORIES,
+            today=date.today().isoformat(),
+        )
+
+    amount_raw = request.form.get("amount", "").strip()
+    category = request.form.get("category", "").strip()
+    expense_date = request.form.get("date", "").strip() or date.today().isoformat()
+    description = request.form.get("description", "").strip()[:200]
+
+    try:
+        amount = float(amount_raw)
+        if amount <= 0 or not math.isfinite(amount):
+            raise ValueError
+    except ValueError:
+        flash("Amount must be a positive number.", "error")
+        return render_template(
+            "expenses/add.html",
+            categories=EXPENSE_CATEGORIES,
+            today=date.today().isoformat(),
+            form=request.form,
+        )
+
+    if category not in EXPENSE_CATEGORIES:
+        flash("Please select a valid category.", "error")
+        return render_template(
+            "expenses/add.html",
+            categories=EXPENSE_CATEGORIES,
+            today=date.today().isoformat(),
+            form=request.form,
+        )
+
+    try:
+        date.fromisoformat(expense_date)
+    except ValueError:
+        expense_date = date.today().isoformat()
+
+    db_add_expense(session["user_id"], amount, category, expense_date, description or None)
+    flash("Expense added.", "success")
+    return redirect(url_for("profile"))
 
 
 @app.route("/expenses/<int:id>/edit")
