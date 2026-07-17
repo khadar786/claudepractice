@@ -6,3 +6,5 @@ __pycache__/
 .env
 .DS_Store
 .claude/settings.local.json
+.claude/worktrees/
+expense_tracker_bkp.db
