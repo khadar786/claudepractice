@@ -11,6 +11,29 @@
 }
 
 /* ------------------------------------------------------------------ */
+/* Flash messages                                                      */
+/* ------------------------------------------------------------------ */
+
+/* Spacing comes from the .profile-page grid gap — no margin here. */
+.flash {
+    padding: 0.65rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 0.875rem;
+}
+
+.flash-error {
+    background: var(--danger-light);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+}
+
+.flash-success {
+    background: var(--accent-light);
+    color: var(--accent);
+    border: 1px solid var(--accent);
+}
+
+/* ------------------------------------------------------------------ */
 /* User info card                                                      */
 /* ------------------------------------------------------------------ */
 
@@ -249,6 +272,23 @@
 /* ------------------------------------------------------------------ */
 
 .th-right { text-align: right; }
+
+.th-actions,
+.td-actions {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+}
+
+.edit-link {
+    display: inline-flex;
+    color: var(--ink-faint);
+    transition: color 0.2s;
+}
+
+.edit-link:hover { color: var(--accent); }
+
+.edit-icon { width: 16px; height: 16px; }
 
 /* ------------------------------------------------------------------ */
 /* Lucide icon sizing                                                  */
