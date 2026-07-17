@@ -77,7 +77,7 @@ def get_recent_transactions(user_id, limit=10, start_date=None, end_date=None):
     conn = get_db()
     try:
         rows = conn.execute(
-            "SELECT date, description, category, amount"
+            "SELECT id, date, description, category, amount"
             " FROM expenses WHERE user_id = ?"
             + date_filter
             + " ORDER BY date DESC, id DESC LIMIT ?",
@@ -94,6 +94,7 @@ def get_recent_transactions(user_id, limit=10, start_date=None, end_date=None):
         except (ValueError, TypeError):
             fmt_date = row["date"]
         result.append({
+            "id": row["id"],
             "date": fmt_date,
             "description": row["description"] or "",
             "category": row["category"],

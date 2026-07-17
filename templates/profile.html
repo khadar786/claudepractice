@@ -10,6 +10,12 @@
 
 <div class="profile-page">
 
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash flash-{{ category }}">{{ message }}</div>
+        {% endfor %}
+    {% endwith %}
+
     <!-- User info card -->
     <div class="profile-card">
         <div class="profile-avatar">{{ user.initials }}</div>
@@ -76,6 +82,7 @@
                     <th>Description</th>
                     <th>Category</th>
                     <th class="th-right">Amount</th>
+                    <th class="th-actions"></th>
                 </tr>
             </thead>
             <tbody>
@@ -87,6 +94,11 @@
                         <span class="badge badge-{{ t.category | lower }}">{{ t.category }}</span>
                     </td>
                     <td class="amount">{{ t.amount }}</td>
+                    <td class="td-actions">
+                        <a href="{{ url_for('edit_expense', id=t.id) }}" class="edit-link" aria-label="Edit expense">
+                            <i data-lucide="pencil" class="edit-icon"></i>
+                        </a>
+                    </td>
                 </tr>
                 {% endfor %}
             </tbody>

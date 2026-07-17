@@ -14,7 +14,15 @@ from flask import (
 )
 from werkzeug.security import check_password_hash
 
-from database.db import add_expense as db_add_expense, create_user, get_user_by_email, init_db, seed_db
+from database.db import (
+    add_expense as db_add_expense,
+    create_user,
+    get_expense_by_id,
+    get_user_by_email,
+    init_db,
+    seed_db,
+    update_expense,
+)
 from database.queries import (
     get_category_breakdown,
     get_recent_transactions,
@@ -212,6 +220,36 @@ def analytics():
 EXPENSE_CATEGORIES = ["Food", "Transport", "Bills", "Health", "Entertainment", "Shopping", "Other"]
 
 
+def _validate_expense_form(form):
+    """Return (values, error). values is None when error is set."""
+    amount_raw = form.get("amount", "").strip()
+    category = form.get("category", "").strip()
+    expense_date = form.get("date", "").strip() or date.today().isoformat()
+    description = form.get("description", "").strip()[:200]
+
+    try:
+        amount = float(amount_raw)
+        if amount <= 0 or not math.isfinite(amount):
+            raise ValueError
+    except ValueError:
+        return None, "Amount must be a positive number."
+
+    if category not in EXPENSE_CATEGORIES:
+        return None, "Please select a valid category."
+
+    try:
+        date.fromisoformat(expense_date)
+    except ValueError:
+        expense_date = date.today().isoformat()
+
+    return {
+        "amount": amount,
+        "category": category,
+        "date": expense_date,
+        "description": description or None,
+    }, None
+
+
 @app.route("/expenses/add", methods=["GET", "POST"])
 def add_expense():
     if not session.get("user_id"):
@@ -224,17 +262,9 @@ def add_expense():
             today=date.today().isoformat(),
         )
 
-    amount_raw = request.form.get("amount", "").strip()
-    category = request.form.get("category", "").strip()
-    expense_date = request.form.get("date", "").strip() or date.today().isoformat()
-    description = request.form.get("description", "").strip()[:200]
-
-    try:
-        amount = float(amount_raw)
-        if amount <= 0 or not math.isfinite(amount):
-            raise ValueError
-    except ValueError:
-        flash("Amount must be a positive number.", "error")
+    values, error = _validate_expense_form(request.form)
+    if error:
+        flash(error, "error")
         return render_template(
             "expenses/add.html",
             categories=EXPENSE_CATEGORIES,
@@ -242,28 +272,55 @@ def add_expense():
             form=request.form,
         )
 
-    if category not in EXPENSE_CATEGORIES:
-        flash("Please select a valid category.", "error")
-        return render_template(
-            "expenses/add.html",
-            categories=EXPENSE_CATEGORIES,
-            today=date.today().isoformat(),
-            form=request.form,
-        )
-
-    try:
-        date.fromisoformat(expense_date)
-    except ValueError:
-        expense_date = date.today().isoformat()
-
-    db_add_expense(session["user_id"], amount, category, expense_date, description or None)
+    db_add_expense(
+        session["user_id"],
+        values["amount"],
+        values["category"],
+        values["date"],
+        values["description"],
+    )
     flash("Expense added.", "success")
     return redirect(url_for("profile"))
 
 
-@app.route("/expenses/<int:id>/edit")
+@app.route("/expenses/<int:id>/edit", methods=["GET", "POST"])
 def edit_expense(id):
-    return "Edit expense — coming in Step 8"
+    if not session.get("user_id"):
+        return redirect(url_for("login"))
+
+    user_id = session["user_id"]
+
+    expense = get_expense_by_id(id, user_id)
+    if expense is None:
+        abort(404)
+
+    if request.method == "GET":
+        return render_template(
+            "expenses/edit.html",
+            expense=expense,
+            categories=EXPENSE_CATEGORIES,
+        )
+
+    values, error = _validate_expense_form(request.form)
+    if error:
+        flash(error, "error")
+        return render_template(
+            "expenses/edit.html",
+            expense=expense,
+            categories=EXPENSE_CATEGORIES,
+            form=request.form,
+        )
+
+    update_expense(
+        id,
+        user_id,
+        values["amount"],
+        values["category"],
+        values["date"],
+        values["description"],
+    )
+    flash("Expense updated.", "success")
+    return redirect(url_for("profile"))
 
 
 @app.route("/expenses/<int:id>/delete")
