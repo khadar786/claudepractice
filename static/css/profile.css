@@ -280,6 +280,13 @@
     text-align: right;
 }
 
+.td-actions {
+    display: flex;
+    gap: 0.5rem;
+    justify-content: flex-end;
+    align-items: center;
+}
+
 .edit-link {
     display: inline-flex;
     color: var(--ink-faint);
@@ -287,6 +294,23 @@
 }
 
 .edit-link:hover { color: var(--accent); }
+
+.delete-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.delete-btn {
+    display: inline-flex;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ink-faint);
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.delete-btn:hover { color: var(--danger); }
 
 .edit-icon { width: 16px; height: 16px; }
 
